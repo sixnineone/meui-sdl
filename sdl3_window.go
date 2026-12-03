@@ -294,7 +294,7 @@ func createSDL3Window(title string, width, height int32) error {
 	// NOTE: MSAA context attributes (SDL_GL_MULTISAMPLE*) break context
 	// creation on this stack (shaders fail to compile — different
 	// backend path). Primitives use analytic AA; leave MSAA off.
-	if runtime.GOOS == "android" {
+	if runtime.GOOS == "android" || runtime.GOOS == "ios" {
 		// Android has OpenGL ES only. The caller may raise the version for
 		// modern shader paths; the default stays ES 2.0.
 		SDL3_GL_SetAttribute(SDL3_GL_CONTEXT_PROFILE_MASK, SDL3_GL_CONTEXT_PROFILE_ES)
@@ -324,7 +324,7 @@ func createSDL3Window(title string, width, height int32) error {
 
 	titlePtr := uintptr(unsafe.Pointer(&[]byte(title + "\x00")[0]))
 	flags := uint64(SDL3_WINDOW_OPENGL | SDL3_WINDOW_BORDERLESS | SDL3_WINDOW_RESIZABLE)
-	if runtime.GOOS == "android" {
+	if runtime.GOOS == "android" || runtime.GOOS == "ios" {
 		// The activity supplies the surface; fullscreen is the only mode.
 		flags = SDL3_WINDOW_OPENGL | SDL3_WINDOW_FULLSCREEN
 	} else if os.Getenv("MEUI_WINDOW_ROUNDING") == "1" {
