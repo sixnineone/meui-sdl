@@ -24,3 +24,10 @@ func GLProcAddress(name string) uintptr {
 	keepAlive(keep)
 	return p
 }
+
+// Error returns SDL's last error string.
+func Error() string { return sdlError() }
+
+// Init is a compatibility entry point; the SDL library is loaded and the
+// video subsystem initialized by the first InitWindow call.
+func Init() error { return nil }
