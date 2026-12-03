@@ -213,6 +213,26 @@ const (
 	sdl3OffsetFingerPressure = 40
 )
 
+// GL context request. Defaults preserve the GL 2.1 / GLES 2.0 contract.
+var (
+	glContextMajor   int32 = 2
+	glContextMinor   int32 = 1
+	glContextProfile uint32
+)
+
+// GL profile values for SetGLContextVersion.
+const (
+	GLProfileCore          uint32 = 0x0001
+	GLProfileCompatibility uint32 = 0x0002
+	GLProfileES            uint32 = 0x0004
+)
+
+// SetGLContextVersion changes the context requested by the next InitWindow.
+// It must be called before the first window is created.
+func SetGLContextVersion(major, minor int32, profile uint32) {
+	glContextMajor, glContextMinor, glContextProfile = major, minor, profile
+}
+
 func initSDL3() error {
 	var err error
 	libSDL3, err = openLibrary("libSDL3.so")
@@ -275,18 +295,27 @@ func createSDL3Window(title string, width, height int32) error {
 	// creation on this stack (shaders fail to compile — different
 	// backend path). Primitives use analytic AA; leave MSAA off.
 	if runtime.GOOS == "android" {
-		// Android has OpenGL ES only, so the context must ask for the ES
-		// profile — a desktop GL 2.1 request is not satisfiable there. SDL's
-		// Android video driver owns the surface and the geometry (it comes
-		// from the activity), so the desktop window flags do not apply and
-		// GLX is not a thing.
+		// Android has OpenGL ES only. The caller may raise the version for
+		// modern shader paths; the default stays ES 2.0.
 		SDL3_GL_SetAttribute(SDL3_GL_CONTEXT_PROFILE_MASK, SDL3_GL_CONTEXT_PROFILE_ES)
-		SDL3_GL_SetAttribute(SDL3_GL_CONTEXT_MAJOR_VERSION, 2)
-		SDL3_GL_SetAttribute(SDL3_GL_CONTEXT_MINOR_VERSION, 0)
+		major, minor := glContextMajor, glContextMinor
+		if major == 2 && minor == 1 {
+			major, minor = 2, 0
+		}
+		SDL3_GL_SetAttribute(SDL3_GL_CONTEXT_MAJOR_VERSION, major)
+		SDL3_GL_SetAttribute(SDL3_GL_CONTEXT_MINOR_VERSION, minor)
 	} else {
-		// Request an OpenGL 2.1 context (SDL3 prefers desktop GL over GLES)
-		SDL3_GL_SetAttribute(SDL3_GL_CONTEXT_MAJOR_VERSION, 2)
-		SDL3_GL_SetAttribute(SDL3_GL_CONTEXT_MINOR_VERSION, 1)
+		// Default to OpenGL 2.1; callers can request a modern core or
+		// compatibility context before the first window.
+		SDL3_GL_SetAttribute(SDL3_GL_CONTEXT_MAJOR_VERSION, glContextMajor)
+		SDL3_GL_SetAttribute(SDL3_GL_CONTEXT_MINOR_VERSION, glContextMinor)
+		if glContextProfile != 0 {
+			profile := int32(glContextProfile)
+			if glContextProfile == GLProfileES {
+				profile = SDL3_GL_CONTEXT_PROFILE_ES
+			}
+			SDL3_GL_SetAttribute(SDL3_GL_CONTEXT_PROFILE_MASK, profile)
+		}
 		// GLX instead of EGL on X11/XWayland: EGL multi-window
 		// MakeCurrent/swap is broken in SDL3 on XWayland (SDL#9072).
 		forceGLXHint()
