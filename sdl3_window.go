@@ -215,7 +215,7 @@ const (
 
 func initSDL3() error {
 	var err error
-	libSDL3, err = purego.Dlopen("libSDL3.so", purego.RTLD_NOW|purego.RTLD_GLOBAL)
+	libSDL3, err = openLibrary("libSDL3.so")
 	if err != nil {
 		return err
 	}
@@ -231,32 +231,32 @@ func initSDL3() error {
 		os.Setenv("SDL_VIDEODRIVER", "x11")
 	}
 
-	purego.RegisterLibFunc(&SDL3_PushEvent, libSDL3, "SDL_PushEvent")
-	purego.RegisterLibFunc(&SDL3_StartTextInput, libSDL3, "SDL_StartTextInput")
-	purego.RegisterLibFunc(&SDL3_StopTextInput, libSDL3, "SDL_StopTextInput")
-	purego.RegisterLibFunc(&SDL3_SetTextInputArea, libSDL3, "SDL_SetTextInputArea")
-	purego.RegisterLibFunc(&SDL3_GetTextInputArea, libSDL3, "SDL_GetTextInputArea")
-	purego.RegisterLibFunc(&SDL3_GetWindowSafeArea, libSDL3, "SDL_GetWindowSafeArea")
-	purego.RegisterLibFunc(&SDL3_SetClipboardText, libSDL3, "SDL_SetClipboardText")
-	purego.RegisterLibFunc(&SDL3_GetClipboardText, libSDL3, "SDL_GetClipboardText")
-	purego.RegisterLibFunc(&SDL3_free, libSDL3, "SDL_free")
+	registerLibFunc(&SDL3_PushEvent, libSDL3, "SDL_PushEvent")
+	registerLibFunc(&SDL3_StartTextInput, libSDL3, "SDL_StartTextInput")
+	registerLibFunc(&SDL3_StopTextInput, libSDL3, "SDL_StopTextInput")
+	registerLibFunc(&SDL3_SetTextInputArea, libSDL3, "SDL_SetTextInputArea")
+	registerLibFunc(&SDL3_GetTextInputArea, libSDL3, "SDL_GetTextInputArea")
+	registerLibFunc(&SDL3_GetWindowSafeArea, libSDL3, "SDL_GetWindowSafeArea")
+	registerLibFunc(&SDL3_SetClipboardText, libSDL3, "SDL_SetClipboardText")
+	registerLibFunc(&SDL3_GetClipboardText, libSDL3, "SDL_GetClipboardText")
+	registerLibFunc(&SDL3_free, libSDL3, "SDL_free")
 
-	purego.RegisterLibFunc(&SDL3_Init, libSDL3, "SDL_Init")
-	purego.RegisterLibFunc(&SDL3_Quit, libSDL3, "SDL_Quit")
-	purego.RegisterLibFunc(&SDL3_CreateWindow, libSDL3, "SDL_CreateWindow")
-	purego.RegisterLibFunc(&SDL3_DestroyWindow, libSDL3, "SDL_DestroyWindow")
-	purego.RegisterLibFunc(&SDL3_PollEvent, libSDL3, "SDL_PollEvent")
-	purego.RegisterLibFunc(&SDL3_AddEventWatch, libSDL3, "SDL_AddEventWatch")
-	purego.RegisterLibFunc(&SDL3_SetEventFilter, libSDL3, "SDL_SetEventFilter")
-	purego.RegisterLibFunc(&SDL3_GetModState, libSDL3, "SDL_GetModState")
-	purego.RegisterLibFunc(&SDL3_GL_CreateContext, libSDL3, "SDL_GL_CreateContext")
-	purego.RegisterLibFunc(&SDL3_GL_MakeCurrent, libSDL3, "SDL_GL_MakeCurrent")
-	purego.RegisterLibFunc(&SDL3_GL_SwapWindow, libSDL3, "SDL_GL_SwapWindow")
-	purego.RegisterLibFunc(&SDL3_GL_SetAttribute, libSDL3, "SDL_GL_SetAttribute")
-	purego.RegisterLibFunc(&SDL3_GL_GetProcAddress, libSDL3, "SDL_GL_GetProcAddress")
-	purego.RegisterLibFunc(&SDL3_ShowWindowFunc, libSDL3, "SDL_ShowWindow")
-	purego.RegisterLibFunc(&SDL3_CreateSystemCursor, libSDL3, "SDL_CreateSystemCursor")
-	purego.RegisterLibFunc(&SDL3_SetCursor, libSDL3, "SDL_SetCursor")
+	registerLibFunc(&SDL3_Init, libSDL3, "SDL_Init")
+	registerLibFunc(&SDL3_Quit, libSDL3, "SDL_Quit")
+	registerLibFunc(&SDL3_CreateWindow, libSDL3, "SDL_CreateWindow")
+	registerLibFunc(&SDL3_DestroyWindow, libSDL3, "SDL_DestroyWindow")
+	registerLibFunc(&SDL3_PollEvent, libSDL3, "SDL_PollEvent")
+	registerLibFunc(&SDL3_AddEventWatch, libSDL3, "SDL_AddEventWatch")
+	registerLibFunc(&SDL3_SetEventFilter, libSDL3, "SDL_SetEventFilter")
+	registerLibFunc(&SDL3_GetModState, libSDL3, "SDL_GetModState")
+	registerLibFunc(&SDL3_GL_CreateContext, libSDL3, "SDL_GL_CreateContext")
+	registerLibFunc(&SDL3_GL_MakeCurrent, libSDL3, "SDL_GL_MakeCurrent")
+	registerLibFunc(&SDL3_GL_SwapWindow, libSDL3, "SDL_GL_SwapWindow")
+	registerLibFunc(&SDL3_GL_SetAttribute, libSDL3, "SDL_GL_SetAttribute")
+	registerLibFunc(&SDL3_GL_GetProcAddress, libSDL3, "SDL_GL_GetProcAddress")
+	registerLibFunc(&SDL3_ShowWindowFunc, libSDL3, "SDL_ShowWindow")
+	registerLibFunc(&SDL3_CreateSystemCursor, libSDL3, "SDL_CreateSystemCursor")
+	registerLibFunc(&SDL3_SetCursor, libSDL3, "SDL_SetCursor")
 
 	return nil
 }

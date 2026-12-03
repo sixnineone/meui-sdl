@@ -92,17 +92,17 @@ func loadMultiWindowFuncs() {
 	if SDL3_GetWindowID != nil {
 		return
 	}
-	purego.RegisterLibFunc(&SDL3_GL_SetAttributeMulti, libSDL3, "SDL_GL_SetAttribute")
-	purego.RegisterLibFunc(&SDL3_GetWindowID, libSDL3, "SDL_GetWindowID")
-	purego.RegisterLibFunc(&SDL3_GL_MakeCurrentMulti, libSDL3, "SDL_GL_MakeCurrent")
-	purego.RegisterLibFunc(&SDL3_GL_SwapWindowMulti, libSDL3, "SDL_GL_SwapWindow")
-	purego.RegisterLibFunc(&SDL3_SetWindowTitleMulti, libSDL3, "SDL_SetWindowTitle")
-	purego.RegisterLibFunc(&SDL3_GetWindowSizeMulti, libSDL3, "SDL_GetWindowSize")
-	purego.RegisterLibFunc(&SDL3_SetWindowSizeMulti, libSDL3, "SDL_SetWindowSize")
-	purego.RegisterLibFunc(&SDL3_ShowWindowMulti, libSDL3, "SDL_ShowWindow")
-	purego.RegisterLibFunc(&SDL3_RaiseWindowMulti, libSDL3, "SDL_RaiseWindow")
-	purego.RegisterLibFunc(&SDL3_SetWindowFullscreenMulti, libSDL3, "SDL_SetWindowFullscreen")
-	purego.RegisterLibFunc(&SDL3_GetErrorMulti, libSDL3, "SDL_GetError")
+	registerLibFunc(&SDL3_GL_SetAttributeMulti, libSDL3, "SDL_GL_SetAttribute")
+	registerLibFunc(&SDL3_GetWindowID, libSDL3, "SDL_GetWindowID")
+	registerLibFunc(&SDL3_GL_MakeCurrentMulti, libSDL3, "SDL_GL_MakeCurrent")
+	registerLibFunc(&SDL3_GL_SwapWindowMulti, libSDL3, "SDL_GL_SwapWindow")
+	registerLibFunc(&SDL3_SetWindowTitleMulti, libSDL3, "SDL_SetWindowTitle")
+	registerLibFunc(&SDL3_GetWindowSizeMulti, libSDL3, "SDL_GetWindowSize")
+	registerLibFunc(&SDL3_SetWindowSizeMulti, libSDL3, "SDL_SetWindowSize")
+	registerLibFunc(&SDL3_ShowWindowMulti, libSDL3, "SDL_ShowWindow")
+	registerLibFunc(&SDL3_RaiseWindowMulti, libSDL3, "SDL_RaiseWindow")
+	registerLibFunc(&SDL3_SetWindowFullscreenMulti, libSDL3, "SDL_SetWindowFullscreen")
+	registerLibFunc(&SDL3_GetErrorMulti, libSDL3, "SDL_GetError")
 }
 
 // loadWindowIconFuncs is its own once: loadMultiWindowFuncs returns early once
@@ -112,9 +112,9 @@ var windowIconFuncs sync.Once
 
 func loadWindowIconFuncs() {
 	windowIconFuncs.Do(func() {
-		purego.RegisterLibFunc(&SDL3_SetWindowIcon, libSDL3, "SDL_SetWindowIcon")
-		purego.RegisterLibFunc(&SDL3_CreateSurfaceFrom, libSDL3, "SDL_CreateSurfaceFrom")
-		purego.RegisterLibFunc(&SDL3_DestroySurface, libSDL3, "SDL_DestroySurface")
+		registerLibFunc(&SDL3_SetWindowIcon, libSDL3, "SDL_SetWindowIcon")
+		registerLibFunc(&SDL3_CreateSurfaceFrom, libSDL3, "SDL_CreateSurfaceFrom")
+		registerLibFunc(&SDL3_DestroySurface, libSDL3, "SDL_DestroySurface")
 	})
 }
 
@@ -313,7 +313,7 @@ const SDL3_HINT_VIDEO_FORCE_EGL = "SDL_VIDEO_FORCE_EGL"
 
 func forceGLXHint() {
 	if SDL3_SetHintMulti == nil {
-		purego.RegisterLibFunc(&SDL3_SetHintMulti, libSDL3, "SDL_SetHint")
+		registerLibFunc(&SDL3_SetHintMulti, libSDL3, "SDL_SetHint")
 	}
 	name := uintptr(unsafe.Pointer(&[]byte(SDL3_HINT_VIDEO_FORCE_EGL + "\x00")[0]))
 	val := uintptr(unsafe.Pointer(&[]byte("0\x00")[0]))
@@ -333,7 +333,7 @@ const SDL3_HINT_ANDROID_TRAP_BACK_BUTTON = "SDL_ANDROID_TRAP_BACK_BUTTON"
 
 func trapBackButtonHint() {
 	if SDL3_SetHintMulti == nil {
-		purego.RegisterLibFunc(&SDL3_SetHintMulti, libSDL3, "SDL_SetHint")
+		registerLibFunc(&SDL3_SetHintMulti, libSDL3, "SDL_SetHint")
 	}
 	name := uintptr(unsafe.Pointer(&[]byte(SDL3_HINT_ANDROID_TRAP_BACK_BUTTON + "\x00")[0]))
 	val := uintptr(unsafe.Pointer(&[]byte("1\x00")[0]))
@@ -376,8 +376,8 @@ func loadSwapExtras() {
 	if SDL3_GL_SetSwapIntervalMulti != nil {
 		return
 	}
-	purego.RegisterLibFunc(&SDL3_GL_SetSwapIntervalMulti, libSDL3, "SDL_GL_SetSwapInterval")
-	purego.RegisterLibFunc(&SDL3_GetWindowFlagsMulti, libSDL3, "SDL_GetWindowFlags")
+	registerLibFunc(&SDL3_GL_SetSwapIntervalMulti, libSDL3, "SDL_GL_SetSwapInterval")
+	registerLibFunc(&SDL3_GetWindowFlagsMulti, libSDL3, "SDL_GetWindowFlags")
 }
 
 // SwapSDLWin presents a window's back buffer.
@@ -487,9 +487,9 @@ func loadWindowStateFuncs() {
 	if SDL3_MinimizeWindow != nil {
 		return
 	}
-	purego.RegisterLibFunc(&SDL3_MinimizeWindow, libSDL3, "SDL_MinimizeWindow")
-	purego.RegisterLibFunc(&SDL3_MaximizeWindow, libSDL3, "SDL_MaximizeWindow")
-	purego.RegisterLibFunc(&SDL3_RestoreWindow, libSDL3, "SDL_RestoreWindow")
+	registerLibFunc(&SDL3_MinimizeWindow, libSDL3, "SDL_MinimizeWindow")
+	registerLibFunc(&SDL3_MaximizeWindow, libSDL3, "SDL_MaximizeWindow")
+	registerLibFunc(&SDL3_RestoreWindow, libSDL3, "SDL_RestoreWindow")
 }
 
 // RaiseSDLWindow brings the window to the front.
@@ -577,7 +577,7 @@ func loadHitTestFuncs() {
 	if SDL3_SetWindowHitTest != nil {
 		return
 	}
-	purego.RegisterLibFunc(&SDL3_SetWindowHitTest, libSDL3, "SDL_SetWindowHitTest")
+	registerLibFunc(&SDL3_SetWindowHitTest, libSDL3, "SDL_SetWindowHitTest")
 	hitTestFired.Store(false)
 	hitTestTramp = purego.NewCallback(func(win, pt, data uintptr) uintptr {
 		// SDL hands us a C SDL_Point as a uintptr. Index a typed pointer once
@@ -621,7 +621,7 @@ func VideoDriver() string {
 		if libSDL3 == 0 {
 			return
 		}
-		purego.RegisterLibFunc(&SDL3_GetCurrentVideoDriver, libSDL3, "SDL_GetCurrentVideoDriver")
+		registerLibFunc(&SDL3_GetCurrentVideoDriver, libSDL3, "SDL_GetCurrentVideoDriver")
 		drvPtr := SDL3_GetCurrentVideoDriver()
 		if drvPtr == 0 {
 			return
@@ -649,7 +649,7 @@ func mouseButtonMask() uint32 {
 		if libSDL3 == 0 {
 			return 0
 		}
-		purego.RegisterLibFunc(&SDL3_GetMouseState, libSDL3, "SDL_GetMouseState")
+		registerLibFunc(&SDL3_GetMouseState, libSDL3, "SDL_GetMouseState")
 	}
 	return SDL3_GetMouseState(nil, nil)
 }
@@ -675,7 +675,7 @@ func GlobalMousePos() (float32, float32) {
 		if libSDL3 == 0 {
 			return 0, 0
 		}
-		purego.RegisterLibFunc(&SDL3_GetGlobalMouseState, libSDL3, "SDL_GetGlobalMouseState")
+		registerLibFunc(&SDL3_GetGlobalMouseState, libSDL3, "SDL_GetGlobalMouseState")
 	}
 	var x, y float32
 	SDL3_GetGlobalMouseState(&x, &y)
@@ -831,7 +831,7 @@ func SizeProbe(w *Window) {
 		return
 	}
 	if SDL3_GetWindowSizeInPixelsMulti == nil {
-		purego.RegisterLibFunc(&SDL3_GetWindowSizeInPixelsMulti, libSDL3, "SDL_GetWindowSizeInPixels")
+		registerLibFunc(&SDL3_GetWindowSizeInPixelsMulti, libSDL3, "SDL_GetWindowSizeInPixels")
 	}
 	h := w.sdl
 	if h == nil {
@@ -860,8 +860,8 @@ func loadSetPositionFunc() {
 	if SDL3_SetWindowPositionMulti != nil {
 		return
 	}
-	purego.RegisterLibFunc(&SDL3_SetWindowPositionMulti, libSDL3, "SDL_SetWindowPosition")
-	purego.RegisterLibFunc(&SDL3_GetWindowPositionMulti, libSDL3, "SDL_GetWindowPosition")
+	registerLibFunc(&SDL3_SetWindowPositionMulti, libSDL3, "SDL_SetWindowPosition")
+	registerLibFunc(&SDL3_GetWindowPositionMulti, libSDL3, "SDL_GetWindowPosition")
 }
 
 var SDL3_GetWindowPositionMulti func(win unsafe.Pointer, x, y *int32)
@@ -1003,8 +1003,8 @@ func syncWindowState(h *sdlWin) bool {
 		return false
 	}
 	if SDL3_SyncWindow == nil {
-		sym, err := purego.Dlsym(libSDL3, "SDL_SyncWindow")
-		if err != nil || sym == 0 {
+		sym := librarySymbol(libSDL3, "SDL_SyncWindow")
+		if sym == 0 {
 			return false
 		}
 		purego.RegisterFunc(&SDL3_SyncWindow, sym)

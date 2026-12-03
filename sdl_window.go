@@ -3,8 +3,6 @@ package sdl
 import (
 	"fmt"
 	"unsafe"
-
-	"github.com/ebitengine/purego"
 )
 
 var (
@@ -43,21 +41,21 @@ const (
 
 func initSDL() error {
 	var err error
-	libSDL, err = purego.Dlopen("libSDL2-2.0.so.0", purego.RTLD_NOW|purego.RTLD_GLOBAL)
+	libSDL, err = openLibrary("libSDL2-2.0.so.0")
 	if err != nil {
 		return err
 	}
 
-	purego.RegisterLibFunc(&SDL_Init, libSDL, "SDL_Init")
-	purego.RegisterLibFunc(&SDL_Quit, libSDL, "SDL_Quit")
-	purego.RegisterLibFunc(&SDL_CreateWindow, libSDL, "SDL_CreateWindow")
-	purego.RegisterLibFunc(&SDL_DestroyWindow, libSDL, "SDL_DestroyWindow")
-	purego.RegisterLibFunc(&SDL_PollEvent, libSDL, "SDL_PollEvent")
-	purego.RegisterLibFunc(&SDL_GL_CreateContext, libSDL, "SDL_GL_CreateContext")
-	purego.RegisterLibFunc(&SDL_GL_MakeCurrent, libSDL, "SDL_GL_MakeCurrent")
-	purego.RegisterLibFunc(&SDL_GL_SwapWindow, libSDL, "SDL_GL_SwapWindow")
-	purego.RegisterLibFunc(&SDL_GL_SetAttribute, libSDL, "SDL_GL_SetAttribute")
-	purego.RegisterLibFunc(&SDL_GL_GetProcAddress, libSDL, "SDL_GL_GetProcAddress")
+	registerLibFunc(&SDL_Init, libSDL, "SDL_Init")
+	registerLibFunc(&SDL_Quit, libSDL, "SDL_Quit")
+	registerLibFunc(&SDL_CreateWindow, libSDL, "SDL_CreateWindow")
+	registerLibFunc(&SDL_DestroyWindow, libSDL, "SDL_DestroyWindow")
+	registerLibFunc(&SDL_PollEvent, libSDL, "SDL_PollEvent")
+	registerLibFunc(&SDL_GL_CreateContext, libSDL, "SDL_GL_CreateContext")
+	registerLibFunc(&SDL_GL_MakeCurrent, libSDL, "SDL_GL_MakeCurrent")
+	registerLibFunc(&SDL_GL_SwapWindow, libSDL, "SDL_GL_SwapWindow")
+	registerLibFunc(&SDL_GL_SetAttribute, libSDL, "SDL_GL_SetAttribute")
+	registerLibFunc(&SDL_GL_GetProcAddress, libSDL, "SDL_GL_GetProcAddress")
 
 	return nil
 }

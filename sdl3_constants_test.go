@@ -159,7 +159,7 @@ func TestSDL3HintNames(t *testing.T) {
 // renamed symbol would otherwise fail silently at first use (the
 // function pointer stays nil). Skipped where libSDL3 is not installed.
 func TestSDL3SymbolsExist(t *testing.T) {
-	h, err := purego.Dlopen("libSDL3.so", purego.RTLD_NOW|purego.RTLD_GLOBAL)
+	h, err := openLibrary("libSDL3.so")
 	if err != nil {
 		t.Skipf("libSDL3.so not loadable on this machine: %v", err)
 	}
