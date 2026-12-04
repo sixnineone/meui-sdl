@@ -777,6 +777,15 @@ func EdgeZone(x, y, w, h float32) uint32 {
 	return e
 }
 
+// SetSwapInterval sets the GL swap interval on the currently bound context.
+// 0 prevents blocking in swap for compositor/occluded windows; 1 opts into
+// vsync. It is a no-op when the entry point is unavailable or has no context.
+func SetSwapInterval(interval int) {
+	if SDL3_GL_SetSwapIntervalMulti != nil {
+		SDL3_GL_SetSwapIntervalMulti(interval)
+	}
+}
+
 // SetSwapInterval0 sets interval 0 on the currently bound context.
 func SetSwapInterval0() {
 	loadSwapExtras()
