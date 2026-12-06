@@ -291,6 +291,12 @@ func createSDL3Window(title string, width, height int32) error {
 	// Lock the current OS thread for all OpenGL calls
 	runtime.LockOSThread()
 
+	// The renderer's filled paths use stencil-then-cover. Without a stencil
+	// buffer the cover pass fills the path's bounding box, which turned pie
+	// wedges into a blue rectangle. Ask SDL for 8 stencil bits (SDL3 attribute
+	// 13 is SDL_GL_STENCIL_SIZE).
+	SDL3_GL_SetAttribute(13, 8)
+
 	// NOTE: MSAA context attributes (SDL_GL_MULTISAMPLE*) break context
 	// creation on this stack (shaders fail to compile — different
 	// backend path). Primitives use analytic AA; leave MSAA off.
