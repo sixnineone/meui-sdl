@@ -616,7 +616,7 @@ func pumpSDLEvents(route func(winID uint32, ev Event), fallback *Window) {
 			}
 			push(Event{Type: EventMouseWheel, X: mx, Y: my, WheelX: wx, WheelY: wy, Mod: mod})
 			eventDebug("wheel dx=%v dy=%v at (%v,%v)", wx, wy, mx, my)
-		case SDL3_EVENT_FINGER_DOWN, SDL3_EVENT_FINGER_UP, SDL3_EVENT_FINGER_MOTION:
+		case SDL3_EVENT_FINGER_DOWN, SDL3_EVENT_FINGER_UP, SDL3_EVENT_FINGER_MOTION, SDL3_EVENT_FINGER_CANCELED:
 			fingerID := *(*int64)(unsafe.Pointer(&eventBuf[sdl3OffsetFingerID]))
 			nx := *(*float32)(unsafe.Pointer(&eventBuf[sdl3OffsetFingerX])) // [0,1]
 			ny := *(*float32)(unsafe.Pointer(&eventBuf[sdl3OffsetFingerY]))
@@ -639,6 +639,8 @@ func pumpSDLEvents(route func(winID uint32, ev Event), fallback *Window) {
 				et = EventTouchUp
 			case SDL3_EVENT_FINGER_MOTION:
 				et = EventTouchMove
+			case SDL3_EVENT_FINGER_CANCELED:
+				et = EventTouchCancel
 			}
 			push(Event{
 				Type:    et,
