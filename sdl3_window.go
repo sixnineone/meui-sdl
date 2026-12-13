@@ -388,10 +388,19 @@ func createSDL3Window(title string, width, height int32) error {
 		eventDebug("primary window real size: %dx%d", primaryHandle.w, primaryHandle.h)
 	}
 
-	// Enable text-input events for this window: without SDL_StartTextInput
-	// SDL_EVENT_TEXT_INPUT never fires and text widgets never receive runes.
-	SDL3_StartTextInput(sdl3Window)
-	eventDebug("StartTextInput called on window %v", sdl3Window)
+	// Desktop: text input starts here once so SDL_EVENT_TEXT_INPUT (and
+	// composition) fires for the window's lifetime. Mobile must NOT:
+	// SDL_StartTextInput auto-shows the soft keyboard using the CURRENT
+	// text_input_rect, which is still zero at window creation — Android
+	// refuses the 0x0 dummy edit ("is not served") and SDL marks the
+	// keyboard shown, so later focus-driven starts are skipped and the
+	// keyboard never appears. On mobile, text input starts lazily from
+	// SetTextInput with a real focused-field rect. iOS has no such
+	// dummy-view constraint and keeps the eager start.
+	if runtime.GOOS != "android" {
+		SDL3_StartTextInput(sdl3Window)
+		eventDebug("StartTextInput called on window %v", sdl3Window)
+	}
 
 	// Load GL function pointers after context creation
 	LoadGL3Functions()
@@ -1138,7 +1147,7 @@ func sdl3CString(ptr uintptr) string {
 }
 
 func eventDebug(format string, args ...any) {
-	if os.Getenv("MEUI_EVENT_DEBUG") != "" {
+	if envFlag("MEUI_EVENT_DEBUG") != "" {
 		log.Printf("[sdl3-event] "+format, args...)
 	}
 }

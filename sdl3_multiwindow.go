@@ -204,7 +204,11 @@ func CreateSDLWindowMulti(title string, width, height int32) (*sdlWin, error) {
 	}
 	SDL3_GL_MakeCurrentMulti(win, ctx)
 	eventDebug("post-create MakeCurrent(win2): %s", sdlError())
-	SDL3_StartTextInput(win)
+	// Same lazy-start rule as the primary window: an eager start here
+	// auto-shows Android's keyboard with a zero rect and poisons it.
+	if runtime.GOOS != "android" {
+		SDL3_StartTextInput(win)
+	}
 
 	h := &sdlWin{win: win, ctx: ctx, id: SDL3_GetWindowID(win), w: width, h: height}
 	winMu.Lock()

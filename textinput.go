@@ -28,9 +28,10 @@ var SDL3_SetTextInputArea func(win unsafe.Pointer, rect unsafe.Pointer, cursor i
 // SetTextInput turns text input on or off for this window and says where the
 // text is being edited.
 //
-// area is in window coordinates. A zero area is passed through: on desktop the
-// area is advisory, and on mobile the caller is responsible for having a real
-// one, which is why the seam's callers compute it from the focused widget.
+// area is in window coordinates. A degenerate area (non-positive size) is
+// clamped to a 1x1 rect at the clamped position: Android's dummy edit view
+// must be non-empty or the IME refuses to serve it, and a zero-size rect
+// here used to poison SDL's "keyboard shown" state permanently.
 func (w *Window) SetTextInput(active bool, x, y, width, height int32) {
 	h := w.osHandle()
 	if h == nil || h.win == nil {
@@ -41,6 +42,18 @@ func (w *Window) SetTextInput(active bool, x, y, width, height int32) {
 			SDL3_StopTextInput(h.win)
 		}
 		return
+	}
+	if width < 1 {
+		width = 1
+	}
+	if height < 1 {
+		height = 1
+	}
+	if x < 0 {
+		x = 0
+	}
+	if y < 0 {
+		y = 0
 	}
 	// The area must be set BEFORE starting: SDL's Android backend sizes the dummy
 	// edit from it inside showTextInput.
