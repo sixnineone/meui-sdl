@@ -301,12 +301,21 @@ func createSDL3Window(title string, width, height int32) error {
 	// creation on this stack (shaders fail to compile — different
 	// backend path). Primitives use analytic AA; leave MSAA off.
 	if runtime.GOOS == "android" || runtime.GOOS == "ios" {
-		// Android has OpenGL ES only. The caller may raise the version for
-		// modern shader paths; the default stays ES 2.0.
+		// Android has OpenGL ES only. Default to ES 3.0: every
+		// supported device since API 18 (minSdk here is 26) has it, and
+		// it unlocks VAOs + the generated GLSL 330 paths the renderer
+		// prefers. ES 2.0 remains available via SetGLContextVersion
+		// (or MEUI_GL_ES2=1). SDL falls back to a lower version when
+		// the requested one is unavailable, so this is safe on the
+		// long tail: worst case it gets exactly today's context.
 		SDL3_GL_SetAttribute(SDL3_GL_CONTEXT_PROFILE_MASK, SDL3_GL_CONTEXT_PROFILE_ES)
 		major, minor := glContextMajor, glContextMinor
 		if major == 2 && minor == 1 {
-			major, minor = 2, 0
+			if os.Getenv("MEUI_GL_ES2") == "1" {
+				major, minor = 2, 0
+			} else {
+				major, minor = 3, 0
+			}
 		}
 		SDL3_GL_SetAttribute(SDL3_GL_CONTEXT_MAJOR_VERSION, major)
 		SDL3_GL_SetAttribute(SDL3_GL_CONTEXT_MINOR_VERSION, minor)
