@@ -5,6 +5,7 @@ import (
 	"log"
 	"os"
 	"runtime"
+	"time"
 	"unsafe"
 
 	"github.com/ebitengine/purego"
@@ -652,11 +653,13 @@ func pumpSDLEvents(route func(winID uint32, ev Event), fallback *Window) {
 				et = EventTouchCancel
 			}
 			push(Event{
-				Type:    et,
-				TouchID: fingerID,
-				X:       sx,
-				Y:       sy,
-				Touches: []Touch{{ID: fingerID, X: sx, Y: sy, Pressure: pressure}},
+				Type:      et,
+				TouchID:   fingerID,
+				PointerID: int(fingerID),
+				X:         sx,
+				Y:         sy,
+				When:      time.Now(),
+				Touches:   []Touch{{ID: fingerID, X: sx, Y: sy, Pressure: pressure}},
 			})
 		case SDL3_EVENT_JOYSTICK_AXIS:
 			which := *(*int32)(unsafe.Pointer(&eventBuf[16]))

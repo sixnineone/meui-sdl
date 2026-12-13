@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"runtime"
 	"sync"
+	"time"
 	"unsafe"
 )
 
@@ -246,8 +247,10 @@ type Event struct {
 	CompLength int
 
 	// Touch
-	TouchID int64
-	Touches []Touch
+	TouchID   int64
+	PointerID int       // arena pointer id (TouchID narrowed); 0 = primary
+	When      time.Time // platform receive timestamp
+	Touches   []Touch
 
 	// Joystick
 	JoystickID int
