@@ -302,6 +302,21 @@ func MakeCurrentSDLWin(h *sdlWin) bool {
 	return true
 }
 
+// UnmakeCurrentSDLWin releases this window's context from the
+// calling thread (binds (win, NULL)). A context current on thread A
+// cannot be stolen by MakeCurrent on thread B (GLX/EGL return
+// failure), so the FRAME-3 raster-thread handoff unbinds on the UI
+// thread before the raster goroutine binds.
+func UnmakeCurrentSDLWin(h *sdlWin) {
+	if h == nil || SDL3_GL_MakeCurrentMulti == nil {
+		return
+	}
+	SDL3_GL_MakeCurrentMulti(h.win, nil)
+	if currentHandle == h {
+		currentHandle = nil
+	}
+}
+
 var (
 	SDL3_GL_SetSwapIntervalMulti func(interval int) bool
 	SDL3_GetWindowFlagsMulti     func(win unsafe.Pointer) uint64

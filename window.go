@@ -706,6 +706,10 @@ func (w *Window) Swap() {
 // drawing/swap for this window.
 func (w *Window) MakeCurrent() bool { return MakeCurrentSDLWin(w.osHandle()) }
 
+// UnmakeCurrent releases this window's GL context from the calling
+// thread (FRAME-3 raster-thread handoff; see UnmakeCurrentSDLWin).
+func (w *Window) UnmakeCurrent() { UnmakeCurrentSDLWin(w.osHandle()) }
+
 // PumpEvents polls the platform event sources and routes each event to
 // the window that owns it (multi-window) or to the given window
 // (legacy). Returns after all pending events are drained.
