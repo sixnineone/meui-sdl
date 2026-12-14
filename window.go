@@ -380,6 +380,10 @@ type Window struct {
 	// sdl is set for windows created through OpenWindow (multi-window
 	// path). Nil for the legacy primary window, which uses the globals.
 	sdl *sdlWin
+
+	// textInputProps is the focused field's requested keyboard flavour
+	// (see SetTextInputProps); zero = plain start.
+	textInputProps sdlTextInputProps
 }
 
 // RegisterTask queues f to run once on the render thread at the start

@@ -254,6 +254,11 @@ func initSDL3() error {
 
 	registerLibFunc(&SDL3_PushEvent, libSDL3, "SDL_PushEvent")
 	registerLibFunc(&SDL3_StartTextInput, libSDL3, "SDL_StartTextInput")
+	registerLibFunc(&SDL3_StartTextInputWithProperties, libSDL3, "SDL_StartTextInputWithProperties")
+	registerLibFunc(&SDL3_CreateProperties, libSDL3, "SDL_CreateProperties")
+	registerLibFunc(&SDL3_SetNumberProperty, libSDL3, "SDL_SetNumberProperty")
+	registerLibFunc(&SDL3_SetBooleanProperty, libSDL3, "SDL_SetBooleanProperty")
+	registerLibFunc(&SDL3_DestroyProperties, libSDL3, "SDL_DestroyProperties")
 	registerLibFunc(&SDL3_StopTextInput, libSDL3, "SDL_StopTextInput")
 	registerLibFunc(&SDL3_SetTextInputArea, libSDL3, "SDL_SetTextInputArea")
 	registerLibFunc(&SDL3_GetTextInputArea, libSDL3, "SDL_GetTextInputArea")
