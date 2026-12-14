@@ -340,8 +340,16 @@ func createSDL3Window(title string, width, height int32) error {
 
 	titlePtr := uintptr(unsafe.Pointer(&[]byte(title + "\x00")[0]))
 	flags := uint64(SDL3_WINDOW_OPENGL | SDL3_WINDOW_BORDERLESS | SDL3_WINDOW_RESIZABLE)
-	if runtime.GOOS == "android" || runtime.GOOS == "ios" {
-		// The activity supplies the surface; fullscreen is the only mode.
+	if runtime.GOOS == "android" {
+		// Deliberately NOT SDL_WINDOW_FULLSCREEN: on Android that flag makes
+		// SDLActivity hide both system bars (IMMERSIVE_STICKY) and re-hide
+		// them 2s after any reveal, so the OS chrome (clock/battery) never
+		// shows — the "everything is fullscreen, too much space on top"
+		// report. The activity supplies the (fullscreen-sized) surface
+		// either way; without the flag the bars stay visible and the app
+		// draws edge-to-edge behind them via setDecorFitsSystemWindows.
+		flags = SDL3_WINDOW_OPENGL
+	} else if runtime.GOOS == "ios" {
 		flags = SDL3_WINDOW_OPENGL | SDL3_WINDOW_FULLSCREEN
 	} else if os.Getenv("MEUI_WINDOW_ROUNDING") == "1" {
 		// Look-and-feel spike: transparent buffer so rounded window
