@@ -252,6 +252,13 @@ type Event struct {
 	When      time.Time // platform receive timestamp
 	Touches   []Touch
 
+	// Pointer kind/pressure (Slice 5): Kind 0=mouse 1=touch 2=pen
+	// 3=trackpad (primitives; no core import in this module).
+	Kind     int32
+	Pressure float32
+	TiltX    float32
+	TiltY    float32
+
 	// Joystick
 	JoystickID int
 	Axis       int
