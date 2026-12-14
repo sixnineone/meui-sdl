@@ -27,10 +27,10 @@ loader_windows.go     LoadLibrary on Windows
 - Desktop builds are purego and work with `CGO_ENABLED=0`. iOS uses the cgo
   c-archive path and resolves SDL symbols from the main program handle.
 - SDL3 3.4.x is the supported runtime.
-- Current release: **v0.1.12**. Android windows are created without
-  `SDL_WINDOW_FULLSCREEN` so the system bars stay visible (edge-to-edge
-  is the shell's job); text input starts lazily on Android with a
-  clamped non-degenerate IME area.
+- Android windows are created without `SDL_WINDOW_FULLSCREEN` so the
+  system bars stay visible (edge-to-edge layout is the shell's job);
+  text input starts lazily on Android with a clamped non-degenerate
+  IME area.
 
 ## Renderer hooks
 
