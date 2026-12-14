@@ -25,6 +25,47 @@ import "unsafe"
 // SDL3_SetTextInputArea is registered with the rest of the SDL3 entry points.
 var SDL3_SetTextInputArea func(win unsafe.Pointer, rect unsafe.Pointer, cursor int32) bool
 
+// sdlTextInputProps is the primitive keyboard request stored by
+// SetTextInputProps (no core import in this module).
+type sdlTextInputProps struct {
+	Type           int32
+	Capitalization int32
+	Autocorrect    bool
+	AutocorrectSet bool
+	Multiline      bool
+}
+
+// SDL3 property-based text input (SDL 3.2+): lets a field request its
+// keyboard flavour (email/number/password/…) instead of plain text.
+var (
+	SDL3_StartTextInputWithProperties func(win unsafe.Pointer, props uint32) bool
+	SDL3_CreateProperties             func() uint32
+	SDL3_SetNumberProperty            func(props uint32, name string, value int64) bool
+	SDL3_SetBooleanProperty           func(props uint32, name string, value bool) bool
+	SDL3_DestroyProperties            func(props uint32)
+)
+
+// SDL text-input property keys (SDL_keyboard.h).
+const (
+	sdlPropTextInputType        = "SDL.textinput.type"
+	sdlPropTextInputCapital     = "SDL.textinput.capitalization"
+	sdlPropTextInputAutocorrect = "SDL.textinput.autocorrect"
+	sdlPropTextInputMultiline   = "SDL.textinput.multiline"
+)
+
+// SDL_TextInputType values (SDL_keyboard.h).
+const (
+	sdlTextInputText                  = 0
+	sdlTextInputTextName              = 1
+	sdlTextInputTextEmail             = 2
+	sdlTextInputTextUsername          = 3
+	sdlTextInputTextPasswordHidden    = 4
+	sdlTextInputTextPasswordVisible   = 5
+	sdlTextInputNumber                = 6
+	sdlTextInputNumberPasswordHidden  = 7
+	sdlTextInputNumberPasswordVisible = 8
+)
+
 // SetTextInput turns text input on or off for this window and says where the
 // text is being edited.
 //
@@ -61,9 +102,45 @@ func (w *Window) SetTextInput(active bool, x, y, width, height int32) {
 		rect := [4]int32{x, y, width, height}
 		SDL3_SetTextInputArea(h.win, unsafe.Pointer(&rect[0]), 0)
 	}
+	// Typed start when the app requested keyboard properties;
+	// otherwise the plain start (identical behaviour, incl. desktop).
+	if props := w.textInputProps; props.Type != 0 || props.AutocorrectSet || props.Multiline || props.Capitalization != 0 {
+		if SDL3_StartTextInputWithProperties != nil && SDL3_CreateProperties != nil {
+			id := SDL3_CreateProperties()
+			if id != 0 {
+				if SDL3_SetNumberProperty != nil {
+					SDL3_SetNumberProperty(id, sdlPropTextInputType, int64(props.Type))
+					SDL3_SetNumberProperty(id, sdlPropTextInputCapital, int64(props.Capitalization))
+				}
+				if SDL3_SetBooleanProperty != nil {
+					SDL3_SetBooleanProperty(id, sdlPropTextInputAutocorrect, props.Autocorrect)
+					SDL3_SetBooleanProperty(id, sdlPropTextInputMultiline, props.Multiline)
+				}
+				SDL3_StartTextInputWithProperties(h.win, id)
+				if SDL3_DestroyProperties != nil {
+					SDL3_DestroyProperties(id)
+				}
+				return
+			}
+		}
+	}
 	if SDL3_StartTextInput != nil {
 		SDL3_StartTextInput(h.win)
 	}
+}
+
+// sdlTextInputTypeFor is identity: callers pass SDL_TEXTINPUT_TYPE
+// values directly (the shim maps platform types). Kept as the single
+// translation point for future SDL enum drift.
+func sdlTextInputTypeFor(t int32) int32 { return t }
+
+// SetTextInputProps records the focused field's requested keyboard
+// flavour; the next SetTextInput(true, …) starts text input with them
+// via SDL_StartTextInputWithProperties. Primitives only (this module
+// does not import core): typ is the SDL_TEXTINPUT_TYPE value,
+// capitalization the SDL_CAPITALIZE_* value.
+func (w *Window) SetTextInputProps(typ, capitalization int32, autocorrect bool, multiline bool) {
+	w.textInputProps = sdlTextInputProps{Type: typ, Capitalization: capitalization, Autocorrect: autocorrect, Multiline: multiline}
 }
 
 // TextInputArea reports the window's current text-input area as SDL has it, for
