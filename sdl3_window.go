@@ -36,6 +36,8 @@ var (
 	// modifier field of its own (SDL_MouseWheelEvent has none), so this is the only
 	// way to know whether shift or ctrl was held when the wheel turned.
 	SDL3_GetModState func() uint16
+	// SDL_GetPenAxis(pen, axis) -> float; axis 0=pressure, 1=xtilt, 2=ytilt.
+	SDL3_GetPenAxis func(pen uint32, axis int32) float32
 )
 
 const (
@@ -130,6 +132,16 @@ const (
 	SDL3_EVENT_FINGER_MOTION   uint32 = 0x702
 	SDL3_EVENT_FINGER_CANCELED uint32 = 0x703
 
+	// Pen events (SDL_EVENT_PEN_*, stylus)
+	SDL3_EVENT_PEN_PROXIMITY_IN  uint32 = 0x1300
+	SDL3_EVENT_PEN_PROXIMITY_OUT uint32 = 0x1301
+	SDL3_EVENT_PEN_DOWN          uint32 = 0x1302
+	SDL3_EVENT_PEN_UP            uint32 = 0x1303
+	SDL3_EVENT_PEN_BUTTON_DOWN   uint32 = 0x1304
+	SDL3_EVENT_PEN_BUTTON_UP     uint32 = 0x1305
+	SDL3_EVENT_PEN_MOTION        uint32 = 0x1306
+	SDL3_EVENT_PEN_AXIS          uint32 = 0x1307
+
 	// Drop events (SDL_EVENT_DROP_*)
 	SDL3_EVENT_DROP_FILE     uint32 = 0x1000
 	SDL3_EVENT_DROP_TEXT     uint32 = 0x1001
@@ -212,6 +224,16 @@ const (
 	sdl3OffsetFingerX        = 32 // normalized [0,1]
 	sdl3OffsetFingerY        = 36
 	sdl3OffsetFingerPressure = 40
+
+	// SDL_PenTouchEvent/SDL_PenMotionEvent layout (SDL_events.h):
+	// type@0, reserved@4, timestamp@8, windowID@16, which(PenID)@20,
+	// pen_state@24, x@28, y@32. (PenTouch adds eraser@36, down@37.)
+	sdl3OffsetPenWhich    = 20
+	sdl3OffsetPenState    = 24
+	sdl3OffsetPenX        = 28
+	sdl3OffsetPenY        = 32
+	sdl3PenInputDown      = 1 << 0
+	sdl3PenInputEraserTip = 1 << 30
 )
 
 // GL context request. Defaults preserve the GL 2.1 / GLES 2.0 contract.
@@ -275,6 +297,7 @@ func initSDL3() error {
 	registerLibFunc(&SDL3_AddEventWatch, libSDL3, "SDL_AddEventWatch")
 	registerLibFunc(&SDL3_SetEventFilter, libSDL3, "SDL_SetEventFilter")
 	registerLibFunc(&SDL3_GetModState, libSDL3, "SDL_GetModState")
+	registerLibFunc(&SDL3_GetPenAxis, libSDL3, "SDL_GetPenAxis")
 	registerLibFunc(&SDL3_GL_CreateContext, libSDL3, "SDL_GL_CreateContext")
 	registerLibFunc(&SDL3_GL_MakeCurrent, libSDL3, "SDL_GL_MakeCurrent")
 	registerLibFunc(&SDL3_GL_SwapWindow, libSDL3, "SDL_GL_SwapWindow")
@@ -678,10 +701,53 @@ func pumpSDLEvents(route func(winID uint32, ev Event), fallback *Window) {
 				Type:      et,
 				TouchID:   fingerID,
 				PointerID: int(fingerID),
+				Kind:      1, // touch
+				Pressure:  pressure,
 				X:         sx,
 				Y:         sy,
 				When:      time.Now(),
 				Touches:   []Touch{{ID: fingerID, X: sx, Y: sy, Pressure: pressure}},
+			})
+		case SDL3_EVENT_PEN_DOWN, SDL3_EVENT_PEN_UP, SDL3_EVENT_PEN_MOTION:
+			// Stylus: surface as touch events with pen kind + pressure/
+			// tilt, so existing widgets (sliders, scroll, canvas) work
+			// with a pen unchanged and can read pressure via the event.
+			penID := *(*uint32)(unsafe.Pointer(&eventBuf[sdl3OffsetPenWhich]))
+			penState := *(*uint32)(unsafe.Pointer(&eventBuf[sdl3OffsetPenState]))
+			x := *(*float32)(unsafe.Pointer(&eventBuf[sdl3OffsetPenX]))
+			y := *(*float32)(unsafe.Pointer(&eventBuf[sdl3OffsetPenY]))
+			var et EventType
+			switch eventType {
+			case SDL3_EVENT_PEN_DOWN:
+				et = EventTouchDown
+			case SDL3_EVENT_PEN_UP:
+				et = EventTouchUp
+			default:
+				et = EventTouchMove
+			}
+			pressure := float32(0)
+			var tiltX, tiltY float32
+			if SDL3_GetPenAxis != nil {
+				pressure = SDL3_GetPenAxis(penID, 0)
+				tiltX = SDL3_GetPenAxis(penID, 1)
+				tiltY = SDL3_GetPenAxis(penID, 2)
+			} else if penState&sdl3PenInputDown != 0 {
+				pressure = 1
+			}
+			// Pen pointer ids live apart from finger ids.
+			pid := 1000000000 + int(penID)
+			push(Event{
+				Type:      et,
+				TouchID:   int64(penID),
+				PointerID: pid,
+				Kind:      2, // pen
+				Pressure:  pressure,
+				TiltX:     tiltX,
+				TiltY:     tiltY,
+				X:         x,
+				Y:         y,
+				When:      time.Now(),
+				Touches:   []Touch{{ID: int64(penID), X: x, Y: y, Pressure: pressure}},
 			})
 		case SDL3_EVENT_JOYSTICK_AXIS:
 			which := *(*int32)(unsafe.Pointer(&eventBuf[16]))
