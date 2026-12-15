@@ -320,6 +320,7 @@ func (h *sdlWin) PrepareSharedContext() bool {
 	}
 	SDL3_GL_SetAttributeMulti(SDL3_GL_SHARE_WITH_CURRENT_CONTEXT, 1)
 	ctx2 := SDL3_GL_CreateContext(h.win)
+	eventDebug("PrepareSharedContext: win=%v ctx1=%v ctx2=%v err=%s", h.win, h.ctx, ctx2, sdlError())
 	if ctx2 == nil {
 		eventDebug("PrepareSharedContext failed: %s", sdlError())
 		return false
