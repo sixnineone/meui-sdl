@@ -50,6 +50,7 @@ const SDL3_PIXELFORMAT_ARGB8888 uint32 = 0x16362004
 type sdlWin struct {
 	win  unsafe.Pointer // SDL_Window*
 	ctx  unsafe.Pointer // SDL_GLContext
+	ctx2 unsafe.Pointer // FRAME-3 shared second context (raster thread)
 	id   uint32         // SDL_WindowID (event routing key)
 	w, h int32
 	meui *Window // back-reference for event routing (set by OpenWindowNamed)
@@ -299,6 +300,60 @@ func MakeCurrentSDLWin(h *sdlWin) bool {
 	// non-zero interval would block forever waiting for them.
 	SDL3_GL_SetSwapIntervalMulti(0)
 	h.swapZero = true
+	return true
+}
+
+// PrepareSharedContext creates the window's second GL context,
+// sharing objects with ctx1. MUST be called on a thread where ctx1
+// is current (SDL shares with the calling thread's context).
+// Returns false when creation is unavailable (callers fall back to
+// binding ctx1 across threads with an unbind on the owner thread).
+func (h *sdlWin) PrepareSharedContext() bool {
+	if h == nil || h.win == nil {
+		return false
+	}
+	if h.ctx2 != nil {
+		return true
+	}
+	if SDL3_GL_CreateContext == nil {
+		return false
+	}
+	SDL3_GL_SetAttributeMulti(SDL3_GL_SHARE_WITH_CURRENT_CONTEXT, 1)
+	ctx2 := SDL3_GL_CreateContext(h.win)
+	if ctx2 == nil {
+		eventDebug("PrepareSharedContext failed: %s", sdlError())
+		return false
+	}
+	h.ctx2 = ctx2
+	return true
+}
+
+// MakeSharedCurrentSDLWin binds the shared second context (ctx2) on
+// this thread — the FRAME-3 raster goroutine's context. Because ctx2
+// is a distinct SDL_GLContext from ctx1, binding it never steals
+// ctx1 from the UI thread; shared objects (programs, VBOs, atlas
+// textures) are visible in both. Falls back to ctx1 binding when no
+// shared context could be prepared.
+func MakeSharedCurrentSDLWin(h *sdlWin) bool {
+	if h == nil {
+		h = primaryHandle
+	}
+	if h == nil || SDL3_GL_MakeCurrentMulti == nil {
+		return false
+	}
+	ctx := h.ctx2
+	if ctx == nil {
+		ctx = h.ctx
+	}
+	SDL3_GL_MakeCurrentMulti(h.win, nil)
+	if ok := SDL3_GL_MakeCurrentMulti(h.win, ctx); !ok {
+		eventDebug("MakeSharedCurrent failed: %s", sdlError())
+		return false
+	}
+	ApplyBaseContextState()
+	InvalidateGLStateCache()
+	loadSwapExtras()
+	SDL3_GL_SetSwapIntervalMulti(0)
 	return true
 }
 
