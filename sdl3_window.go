@@ -310,6 +310,18 @@ func initSDL3() error {
 	return nil
 }
 
+// MakeCurrentPrimary binds the most recently created legacy primary
+// window's GL context on this thread. Test harnesses that create a
+// fresh window per test need this: Window.MakeCurrent resolves via
+// the registered primary handle, which is set once and goes stale
+// across window recreations (draws then target a destroyed context).
+func MakeCurrentPrimary() bool {
+	if sdl3Window == nil || sdl3GL == nil {
+		return false
+	}
+	return MakeCurrentSDLWin(&sdlWin{win: sdl3Window, ctx: sdl3GL})
+}
+
 func createSDL3Window(title string, width, height int32) error {
 	if SDL3_Init == nil {
 		if err := initSDL3(); err != nil {
