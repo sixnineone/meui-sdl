@@ -710,6 +710,20 @@ func (w *Window) MakeCurrent() bool { return MakeCurrentSDLWin(w.osHandle()) }
 // thread (FRAME-3 raster-thread handoff; see UnmakeCurrentSDLWin).
 func (w *Window) UnmakeCurrent() { UnmakeCurrentSDLWin(w.osHandle()) }
 
+// PrepareSharedContext creates this window's shared second GL
+// context (FRAME-3). Must be called with ctx1 current on this thread.
+func (w *Window) PrepareSharedContext() bool {
+	if h := w.osHandle(); h != nil {
+		return h.PrepareSharedContext()
+	}
+	return false
+}
+
+// MakeSharedCurrent binds this window's shared second context on
+// this thread (FRAME-3 raster goroutine). Falls back to ctx1 when no
+// shared context exists.
+func (w *Window) MakeSharedCurrent() bool { return MakeSharedCurrentSDLWin(w.osHandle()) }
+
 // PumpEvents polls the platform event sources and routes each event to
 // the window that owns it (multi-window) or to the given window
 // (legacy). Returns after all pending events are drained.
