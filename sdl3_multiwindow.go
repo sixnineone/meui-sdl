@@ -325,6 +325,12 @@ func (h *sdlWin) PrepareSharedContext() bool {
 		return false
 	}
 	h.ctx2 = ctx2
+	// SDL_GL_CreateContext makes the new context current on THIS
+	// thread. Release it (and restore ctx1) so the raster thread can
+	// bind ctx2 later — a context current on thread A cannot be
+	// stolen by thread B.
+	SDL3_GL_MakeCurrentMulti(h.win, nil)
+	SDL3_GL_MakeCurrentMulti(h.win, h.ctx)
 	return true
 }
 
