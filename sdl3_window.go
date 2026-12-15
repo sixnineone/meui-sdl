@@ -323,7 +323,11 @@ func MakeCurrentPrimary() bool {
 }
 
 func createSDL3Window(title string, width, height int32) error {
-	if SDL3_Init == nil {
+	// Re-init after Shutdown: SDL3_Quit tears down all subsystems and
+	// Shutdown zeroes libSDL3, but the registered func vars stay
+	// non-nil — checking only SDL3_Init would skip re-init and create
+	// windows on a quit SDL (GL context husk: glCreateShader==0).
+	if SDL3_Init == nil || libSDL3 == 0 {
 		if err := initSDL3(); err != nil {
 			return err
 		}
